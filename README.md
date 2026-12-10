@@ -1,17 +1,13 @@
 # papertrade-analytics
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0a8f5b?style=flat-square)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://github.com/nirholas/papertrade-analytics)
 [![HyperEVM](https://img.shields.io/badge/HyperEVM-chain_999-0a8f5b?style=flat-square)](https://papertrade.xyz)
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/papertrade-analytics?style=flat-square&color=0a8f5b)](https://github.com/nirholas/papertrade-analytics/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/nirholas/papertrade-analytics?style=flat-square&color=0a8f5b)](https://github.com/nirholas/papertrade-analytics/commits/main)
 [![MCP](https://img.shields.io/badge/MCP-streamable_http-0a8f5b?style=flat-square)](https://papertrade-analytics.pages.dev/docs/mcp)
-[![Docs](https://img.shields.io/badge/docs-papertrade--analytics.pages.dev-0a8f5b?style=flat-square)](https://papertrade-analytics.pages.dev/docs/)
 [![Unofficial](https://img.shields.io/badge/community-unofficial-lightgrey?style=flat-square)](#the-papertrade-toolkit)
 
 [Live site](https://papertrade-analytics.pages.dev) · [Docs](https://papertrade-analytics.pages.dev/docs/) · [MCP](#mcp-server-and-connectors) · [Issues](https://github.com/nirholas/papertrade-analytics/issues) · [Discussions](https://github.com/nirholas/papertrade-analytics/discussions) · [Papertrade](https://papertrade.xyz) · [Toolkit](#the-papertrade-toolkit)
 
-Unofficial live protocol analytics for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x synthetic perps exchange on Hyperliquid's HyperEVM (chain 999). A DefiLlama and Dune style dashboard plus a keyless JSON API and a read-only MCP server for AI assistants, built as a Cloudflare Pages app on the verified [papertrade-sdk](https://github.com/nirholas/papertrade-sdk).
+papertrade-analytics is an unofficial live protocol analytics dashboard for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x synthetic perps exchange on Hyperliquid's HyperEVM (chain 999). A DefiLlama and Dune style dashboard plus a keyless JSON API and a read-only MCP server for AI assistants, built as a Cloudflare Pages app on the verified [papertrade-sdk](https://github.com/nirholas/papertrade-sdk).
 
 > Unofficial, not affiliated with Papertrade. High leverage can lose your whole margin. Nothing here is financial advice.
 
@@ -67,7 +63,7 @@ Full docs live in [`docs/`](docs) and are published at https://papertrade-analyt
 
 ```bash
 git clone https://github.com/nirholas/papertrade-analytics && cd papertrade-analytics
-npm install
+npm install         # Node ^22.20.0 || >=24.5.0; papertrade-sdk is not on npm and is fetched from GitHub
 npm run dev:site        # builds and serves http://localhost:8791 with a local KV
 ```
 
@@ -104,7 +100,7 @@ Optional history: `npx wrangler kv namespace create SNAPSHOTS`, then bind it as 
 
 ## The Papertrade toolkit
 
-Nine open-source building blocks for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x perps exchange on Hyperliquid HyperEVM. Use them together or on their own.
+Ten open-source building blocks for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x perps exchange on Hyperliquid HyperEVM. Use them together or on their own.
 
 | Project | What it does |
 |---|---|
@@ -118,6 +114,40 @@ Nine open-source building blocks for [Papertrade](https://papertrade.xyz), the f
 | [papertrade-alerts](https://github.com/nirholas/papertrade-alerts) | Know before the liquidation: Telegram, Discord and webhook alerts. |
 | [papertrade-copytrade](https://github.com/nirholas/papertrade-copytrade) | Guard-railed copy-trading CLI. Dry run by default. |
 | [papertrade-x402](https://github.com/nirholas/papertrade-x402) | Pay-per-call intelligence API for AI agents, paid in USDC on Solana or Base. |
+
+## FAQ
+
+### Is papertrade-analytics official?
+
+No. It is an independent open-source project (Apache-2.0) that reads Papertrade's public data and is not affiliated with Papertrade. Papertrade itself is a real on-chain perps exchange, so the numbers are real protocol figures, not simulated ones.
+
+### Do I need an API key?
+
+No. The JSON API (`/api/metrics`, `/api/snapshots`) and the MCP server at `/mcp` are keyless and CORS-open, and the only optional settings are `PAPERTRADE_API_URL` and the `SNAPSHOTS` KV binding.
+
+### Can the MCP server trade for me?
+
+No. It has no keys, no wallet and no signing. Of its eight tools, `quote_position_outcome` only simulates settlement math with the SDK's `estimateClose`.
+
+### How fresh is the data?
+
+`/api/metrics` and the tools built on it are cached at most 30 seconds; history and leaderboard reads at most 60 seconds. The `generatedAt` and `source` fields in the response say exactly how old a value is.
+
+### Why is volume a cumulative number?
+
+The protocol history stores cumulative counters. Use `get_history` with `mode: "per_bucket"` for volume per hour or day.
+
+### Why does `/api/snapshots` return an empty list?
+
+Snapshots are recorded only where a `SNAPSHOTS` KV namespace is bound, and the public deployment has none (`recording: false`). Self-host with KV bound to record the house book every five minutes and get longer LP and open-interest history.
+
+### `source.onchain` is false. Is something broken?
+
+HyperEVM RPCs rate-limit. PAPER supply then comes from the last good read or the indexer, so values are correct to indexer precision.
+
+### Which chain and markets?
+
+Papertrade runs on HyperEVM (chain 999) with BTC and ETH perps.
 
 ## Contributing and support
 
